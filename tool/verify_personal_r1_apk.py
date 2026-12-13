@@ -23,8 +23,14 @@ TELEMETRY = re.compile(
     r'|FirebaseInitProvider|libcrashlytics|io[./]sentry|bugsnag|appcenter',
     re.IGNORECASE,
 )
-# The startup disclaimer gate this private build removed; its literal must be gone.
-DISCLAIMER_GATE = b'FLCLASH_ACCEPT_DISCLAIMER'
+# Identifiers only the removed startup consent gate and its persisted state
+# contributed; the AOT snapshot keeps Dart identifiers, so their absence is
+# evidence that the gate is not in the shipped code.
+REMOVED_IDENTIFIERS = (
+    b'requestDisclaimerConsent',
+    b'acceptedDisclaimerVersion',
+    b'FLCLASH_ACCEPT_DISCLAIMER',
+)
 
 
 def verify(condition, message):
@@ -110,8 +116,14 @@ def main(directory):
                    for n in names), 'Bundled barcode models absent')
         with archive.open('lib/arm64-v8a/libapp.so') as app:
             snapshot = app.read()
-        verify(DISCLAIMER_GATE not in snapshot,
-               'The packaged Dart snapshot still carries the disclaimer gate')
+        still_there = [
+            token.decode() for token in REMOVED_IDENTIFIERS if token in snapshot
+        ]
+        verify(
+            not still_there,
+            'The packaged Dart snapshot still carries the disclaimer gate: '
+            + ', '.join(still_there),
+        )
     (evidence / 'native-libraries.txt').write_text('\n'.join(libraries) + '\n')
 
     with apk.open('rb') as stream:

@@ -90,9 +90,6 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      - name: Install SDK components
-        run: |
-          sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
       - uses: nttld/setup-ndk@v1
         id: build-ndk
         with:
