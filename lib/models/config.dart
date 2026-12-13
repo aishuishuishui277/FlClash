@@ -284,8 +284,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(UpdateChannel.stable) UpdateChannel updateChannel,
     @Default(true)
     @JsonKey(readValue: _readSidebarExpanded)
-    bool sidebarExpanded,
-    @Default(0) int acceptedDisclaimerVersion,
+    @Default(true) bool sidebarExpanded,
     @Default(true) bool minimizeOnExit,
     @Default(false) bool hidden,
     @Default(false) bool developerMode,
