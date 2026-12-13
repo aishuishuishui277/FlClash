@@ -54,7 +54,13 @@ Future<String> get macosInstallFailurePath async {
   return join(await appPath.updateDirPath, 'install-failed');
 }
 
-SelfUpdateAsset? get selfUpdateAsset => resolveSelfUpdateAsset();
+SelfUpdateAsset? get selfUpdateAsset =>
+    officialAppUpdatesAllowed ? resolveSelfUpdateAsset() : null;
+
+/// The private build checks and links to releases, but never installs a
+/// replacement for itself on Android: the official APK would replace this
+/// signature.
+bool get officialAppUpdatesAllowed => !system.isAndroid;
 
 @visibleForTesting
 Future<bool> Function(Uri uri) launchReleasePage = launchUrl;
